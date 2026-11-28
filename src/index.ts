@@ -12,36 +12,41 @@ const server = new McpServer({
   description: "MCP server for self-hosted Cosmos-Server with SDK",
 });
 
-function authErrorMsg(err: unknown) {
-  return { content: [{ type: "text" as const, text: `Auth/SDK error: ${err}` }] };
+function formatCosmosError(err: unknown) {
+  const msg = String(err);
+  let text = `Auth/SDK error: ${msg}`;
+  if (msg.includes('401')) text = 'Auth/SDK error: Token invalid or missing (401)';
+  if (msg.includes('403')) text = 'Auth/SDK error: Permission denied for this action (403)';
+  if (msg.includes('404')) text = 'SDK error: Endpoint not available — check Cosmos-Server version or path (404)';
+  return { content: [{ type: "text" as const, text }] };
 }
 
 server.resource("cosmos-status", "cosmos://status" as any, async () => {
   try {
-    const data = await cosmosRequest("/status");
-    return { contents: [{ uri: "cosmos://status", mimeType: "application/json", text: JSON.stringify(data) }] };
+    const data = await cosmosRequest("/cosmos/api/status");
+    return { contents: [{ uri: "cosmos://status", mimeType: "application/json", text: JSON.stringify(data.data || data) }] };
   } catch (e) { return { contents: [{ uri: "cosmos://status", mimeType: "text/plain", text: `Error: ${e}` }] } as any; }
 });
 
 server.tool("get_service_status", { serviceName: z.string() }, async ({ serviceName }) => {
   try {
-    const data = await cosmosRequest(`/services/${serviceName}/status`);
-    return { content: [{ type: "text" as const, text: JSON.stringify(data) }] };
-  } catch (e) { return authErrorMsg(e); }
+    const payload = await cosmosRequest(`/cosmos/api/servapps/${serviceName}`);
+    return { content: [{ type: "text" as const, text: JSON.stringify(payload.data || payload) }] };
+  } catch (e) { return formatCosmosError(e); }
 });
 
 server.tool("get_logs", { serviceName: z.string(), lines: z.number().optional() }, async ({ serviceName, lines = 50 }) => {
   try {
-    const data = await cosmosRequest(`/services/${serviceName}/logs?lines=${lines}`);
-    return { content: [{ type: "text" as const, text: JSON.stringify(data) }] };
-  } catch (e) { return authErrorMsg(e); }
+    const payload = await cosmosRequest(`/cosmos/api/servapps/${serviceName}/logs?lines=${lines}`);
+    return { content: [{ type: "text" as const, text: JSON.stringify(payload.data || payload) }] };
+  } catch (e) { return formatCosmosError(e); }
 });
 
 server.tool("deploy_app", { appName: z.string(), image: z.string() }, async ({ appName, image }) => {
   try {
-    const data = await cosmosRequest("/deploy", { method: "POST", body: { app: appName, image } });
-    return { content: [{ type: "text" as const, text: JSON.stringify(data) }] };
-  } catch (e) { return authErrorMsg(e); }
+    const payload = await cosmosRequest("/cosmos/api/images/pull", { method: "POST", body: { image } });
+    return { content: [{ type: "text" as const, text: JSON.stringify(payload.data || payload) }] };
+  } catch (e) { return formatCosmosError(e); }
 });
 
 async function main() {

@@ -1,0 +1,127 @@
+{
+  "communities": {
+    "0": [
+      "tsconfig_compileroptions",
+      "tsconfig_compileroptions_esmoduleinterop",
+      "tsconfig_compileroptions_module",
+      "tsconfig_compileroptions_moduleresolution",
+      "tsconfig_compileroptions_outdir",
+      "tsconfig_compileroptions_rootdir",
+      "tsconfig_compileroptions_skiplibcheck",
+      "tsconfig_compileroptions_strict",
+      "tsconfig_compileroptions_target"
+    ],
+    "1": [
+      "package",
+      "package_author",
+      "package_description",
+      "package_keywords",
+      "package_license",
+      "package_main",
+      "package_name",
+      "package_version"
+    ],
+    "2": [
+      "ref_modelcontextprotocol_sdk",
+      "ref_zod",
+      "src_index",
+      "src_index_autherrormsg",
+      "src_index_main",
+      "src_index_server",
+      "src_sdk_wrapper",
+      "src_sdk_wrapper_cosmosrequest"
+    ],
+    "3": [
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_scripts_start"
+    ],
+    "4": [
+      "ref_http",
+      "test_mock_cosmos",
+      "test_mock_cosmos_http",
+      "test_mock_cosmos_server"
+    ],
+    "5": [
+      "ref_child_process",
+      "ref_dotenv",
+      "test_test"
+    ],
+    "6": [
+      "test_run_test",
+      "test_run_test_sh__entry"
+    ],
+    "7": [
+      "tsconfig",
+      "tsconfig_include"
+    ]
+  },
+  "cohesion": {
+    "0": 0.2222222222222222,
+    "1": 0.25,
+    "2": 0.2857142857142857,
+    "3": 0.5,
+    "4": 0.5,
+    "5": 0.6666666666666666,
+    "6": 1.0,
+    "7": 1.0
+  },
+  "gods": [
+    {
+      "id": "tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "degree": 9
+    },
+    {
+      "id": "package_scripts",
+      "label": "scripts",
+      "degree": 4
+    },
+    {
+      "id": "src_sdk_wrapper_cosmosrequest",
+      "label": "cosmosRequest()",
+      "degree": 2
+    },
+    {
+      "id": "package_main",
+      "label": "main",
+      "degree": 1
+    },
+    {
+      "id": "package_scripts_build",
+      "label": "build",
+      "degree": 1
+    },
+    {
+      "id": "package_scripts_dev",
+      "label": "dev",
+      "degree": 1
+    },
+    {
+      "id": "package_keywords",
+      "label": "keywords",
+      "degree": 1
+    },
+    {
+      "id": "package_author",
+      "label": "author",
+      "degree": 1
+    },
+    {
+      "id": "package_license",
+      "label": "license",
+      "degree": 1
+    },
+    {
+      "id": "src_index_server",
+      "label": "server",
+      "degree": 1
+    }
+  ],
+  "surprises": [],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}
