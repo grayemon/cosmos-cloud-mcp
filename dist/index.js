@@ -54,8 +54,11 @@ server.tool("get_logs", { serviceName: zod_1.z.string(), lines: zod_1.z.number()
 });
 server.tool("deploy_app", { appName: zod_1.z.string(), image: zod_1.z.string() }, async ({ appName, image }) => {
     try {
-        const payload = await (0, sdk_wrapper_1.cosmosRequest)("/cosmos/api/images/pull", { method: "POST", body: { image } });
-        return { content: [{ type: "text", text: JSON.stringify(payload.data || payload) }] };
+        // Step 1: Pull image (deploy initiation)
+        const pullResult = await (0, sdk_wrapper_1.cosmosRequest)("/cosmos/api/images/pull", { method: "POST", body: { image } });
+        // Step 2: Start service/app
+        const startResult = await (0, sdk_wrapper_1.cosmosRequest)(`/cosmos/api/servapps/${appName}/manage/start`, { method: "POST", body: { image } });
+        return { content: [{ type: "text", text: JSON.stringify({ pull: pullResult.data || pullResult, start: startResult.data || startResult }) }] };
     }
     catch (e) {
         return formatCosmosError(e);
