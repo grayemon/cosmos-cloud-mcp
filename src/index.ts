@@ -29,6 +29,13 @@ server.resource("cosmos-status", "cosmos://status" as any, async () => {
   } catch (e) { return { contents: [{ uri: "cosmos://status", mimeType: "text/plain", text: `Error: ${e}` }] } as any; }
 });
 
+server.tool("list_containers", {}, async () => {
+  try {
+    const payload = await cosmosRequest("/cosmos/api/servapps");
+    return { content: [{ type: "text" as const, text: JSON.stringify(payload.data || payload) }] };
+  } catch (e) { return formatCosmosError(e); }
+});
+
 server.tool("get_service_status", { serviceName: z.string() }, async ({ serviceName }) => {
   try {
     const payload = await cosmosRequest(`/cosmos/api/servapps/${serviceName}`);
