@@ -63,6 +63,33 @@ server.tool("get_logs", { serviceName: zod_1.z.string(), lines: zod_1.z.number()
         return formatCosmosError(e);
     }
 });
+server.tool("create_service", { serviceName: zod_1.z.string(), image: zod_1.z.string() }, async ({ serviceName, image }) => {
+    try {
+        const payload = await (0, sdk_wrapper_1.cosmosRequest)("/cosmos/api/servapps", { method: "POST", body: { serviceName, image } });
+        return { content: [{ type: "text", text: JSON.stringify(payload.data || payload) }] };
+    }
+    catch (e) {
+        return formatCosmosError(e);
+    }
+});
+server.tool("update_service", { serviceName: zod_1.z.string(), image: zod_1.z.string() }, async ({ serviceName, image }) => {
+    try {
+        const payload = await (0, sdk_wrapper_1.cosmosRequest)(`/cosmos/api/servapps/${serviceName}/manage/update`, { method: "POST", body: { image } });
+        return { content: [{ type: "text", text: JSON.stringify(payload.data || payload) }] };
+    }
+    catch (e) {
+        return formatCosmosError(e);
+    }
+});
+server.tool("delete_service", { serviceName: zod_1.z.string() }, async ({ serviceName }) => {
+    try {
+        const payload = await (0, sdk_wrapper_1.cosmosRequest)(`/cosmos/api/servapps/${serviceName}`, { method: "DELETE" });
+        return { content: [{ type: "text", text: JSON.stringify(payload.data || payload) }] };
+    }
+    catch (e) {
+        return formatCosmosError(e);
+    }
+});
 server.tool("deploy_app", { appName: zod_1.z.string(), image: zod_1.z.string() }, async ({ appName, image }) => {
     try {
         // Step 1: Pull image (deploy initiation)

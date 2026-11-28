@@ -50,6 +50,27 @@ server.tool("get_logs", { serviceName: z.string(), lines: z.number().optional() 
   } catch (e) { return formatCosmosError(e); }
 });
 
+server.tool("create_service", { serviceName: z.string(), image: z.string() }, async ({ serviceName, image }) => {
+  try {
+    const payload = await cosmosRequest("/cosmos/api/servapps", { method: "POST", body: { serviceName, image } });
+    return { content: [{ type: "text" as const, text: JSON.stringify(payload.data || payload) }] };
+  } catch (e) { return formatCosmosError(e); }
+});
+
+server.tool("update_service", { serviceName: z.string(), image: z.string() }, async ({ serviceName, image }) => {
+  try {
+    const payload = await cosmosRequest(`/cosmos/api/servapps/${serviceName}/manage/update`, { method: "POST", body: { image } });
+    return { content: [{ type: "text" as const, text: JSON.stringify(payload.data || payload) }] };
+  } catch (e) { return formatCosmosError(e); }
+});
+
+server.tool("delete_service", { serviceName: z.string() }, async ({ serviceName }) => {
+  try {
+    const payload = await cosmosRequest(`/cosmos/api/servapps/${serviceName}`, { method: "DELETE" });
+    return { content: [{ type: "text" as const, text: JSON.stringify(payload.data || payload) }] };
+  } catch (e) { return formatCosmosError(e); }
+});
+
 server.tool("deploy_app", { appName: z.string(), image: z.string() }, async ({ appName, image }) => {
   try {
     // Step 1: Pull image (deploy initiation)
