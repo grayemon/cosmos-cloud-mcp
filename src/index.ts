@@ -45,7 +45,7 @@ server.tool("get_service_status", { serviceName: z.string() }, async ({ serviceN
 
 server.tool("get_logs", { serviceName: z.string(), lines: z.number().optional() }, async ({ serviceName, lines = 50 }) => {
   try {
-    const payload = await cosmosRequest(`/cosmos/api/servapps/${serviceName}/logs?lines=${lines}`);
+    const payload = await cosmosRequest(`/cosmos/api/servapps/${serviceName}/logs?tail=${lines}`);
     return { content: [{ type: "text" as const, text: JSON.stringify(payload.data || payload) }] };
   } catch (e) { return formatCosmosError(e); }
 });
