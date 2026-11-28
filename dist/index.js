@@ -23,6 +23,8 @@ function formatCosmosError(err) {
         text = 'Auth/SDK error: Permission denied for this action (403)';
     if (msg.includes('404'))
         text = 'SDK error: Endpoint not available — check Cosmos-Server version or path (404)';
+    if (msg.includes('500'))
+        text = 'SDK error: Server error (500) — service may not exist or endpoint requires admin permissions';
     return { content: [{ type: "text", text }] };
 }
 server.resource("cosmos-status", "cosmos://status", async () => {
