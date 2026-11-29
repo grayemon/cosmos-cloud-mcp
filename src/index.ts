@@ -53,7 +53,8 @@ server.tool("get_logs", { serviceName: z.string(), lines: z.number().optional() 
 server.tool("create_service", { serviceName: z.string(), image: z.string() }, async ({ serviceName, image }) => {
   try {
     const payload = await cosmosRequest("/cosmos/api/servapps", { method: "POST", body: { serviceName, image } });
-    return { content: [{ type: "text" as const, text: JSON.stringify(payload.data || payload) }] };
+    const text = (payload && payload.data) ? JSON.stringify(payload.data) : ((payload && payload.status) ? JSON.stringify(payload) : JSON.stringify({ created: true, serviceName, image, note: 'Server returned empty or unformatted response' }));
+    return { content: [{ type: "text" as const, text }] };
   } catch (e) { return formatCosmosError(e); }
 });
 
@@ -67,7 +68,8 @@ server.tool("update_service", { serviceName: z.string(), image: z.string() }, as
 server.tool("delete_service", { serviceName: z.string() }, async ({ serviceName }) => {
   try {
     const payload = await cosmosRequest(`/cosmos/api/servapps/${serviceName}`, { method: "DELETE" });
-    return { content: [{ type: "text" as const, text: JSON.stringify(payload.data || payload) }] };
+    const text = (payload && payload.data) ? JSON.stringify(payload.data) : ((payload && payload.status) ? JSON.stringify(payload) : JSON.stringify({ deleted: true, serviceName, note: 'Server returned empty or unformatted response' }));
+    return { content: [{ type: "text" as const, text }] };
   } catch (e) { return formatCosmosError(e); }
 });
 

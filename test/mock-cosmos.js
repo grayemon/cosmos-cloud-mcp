@@ -20,15 +20,30 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify({ logs: ['Log line 1', 'Log line 2', 'Log line 3'], tail: 3, requestId: requestCount }));
   } else if (url === '/cosmos/api/images/pull') {
     res.end(JSON.stringify({ status: 'OK', data: { pulled: true, image: JSON.parse(req.body || '{}').image || 'unknown', containerId: 'c-' + requestCount } }));
-  } else if (url === '/deploy' || url.includes('/manage/')) {
+  } else if (url === '/deploy' || url.includes('/manage/update')) {
+    res.end(JSON.stringify({ updated: true, containerId: 'c-12345', status: 'updated', requestId: requestCount, body: JSON.parse(req.body || '{}') }));
+  } else if (url === '/cosmos/api/servapps' && req.method === 'GET') {
+    res.end(JSON.stringify({ status: 'OK', data: [{ containerId: 'c-1', serviceName: 'test-app', status: 'running', image: 'nginx:latest' }, { containerId: 'c-2', serviceName: 'home-assistant', status: 'running', image: 'nginx:1.2' }] }));
+  } else if (url.match(/^\/cosmos\/api\/servapps\/[^/]+$/) && req.method === 'DELETE') {
+    const serviceName = url.split('/').pop();
+    res.end(JSON.stringify({ deleted: true, serviceName, status: 'deleted', requestId: requestCount }));
+  } else if (url.match(/^\/cosmos\/api\/servapps\/[^/]+$/) && req.method === 'GET') {
+    const serviceName = url.split('/').pop();
+    res.end(JSON.stringify({ status: 'OK', data: { containerId: 'c-' + requestCount, serviceName, status: 'running', image: 'nginx:latest', requestId: requestCount } }));
+  } else if (url === '/cosmos/api/servapps' && req.method === 'POST') {
+    res.end(JSON.stringify({ status: 'OK', data: { created: true, containerId: 'c-' + requestCount, serviceName: JSON.parse(req.body || '{}').serviceName || 'unknown', image: JSON.parse(req.body || '{}').image || 'unknown', status: 'created' } }));
+  } else if (url.includes('/manage/start')) {
     res.end(JSON.stringify({ deployed: true, containerId: 'c-12345', status: 'started', requestId: requestCount }));
+  } else if (url.match(/^\/cosmos\/api\/servapps\/[^/]+$/) && req.method === 'DELETE') {
+    const serviceName = url.split('/').pop();
+    res.end(JSON.stringify({ deleted: true, serviceName, status: 'deleted', requestId: requestCount }));
   } else {
     res.end(JSON.stringify({ unknown: true, path: url, requestId: requestCount }));
   }
 });
 
-server.listen(9998, () => {
-  console.log('Mock Cosmos-Server running at http://localhost:9998');
+server.listen(9997, () => {
+  console.log('Mock Cosmos-Server running at http://localhost:9997');
   console.log('Enhanced endpoints:');
   console.log('  GET  /cosmos/api/status     -> server status');
   console.log('  GET  /cosmos/api/servapps/{name}/logs -> logs');
