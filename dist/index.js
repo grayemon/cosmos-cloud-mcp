@@ -103,6 +103,31 @@ server.tool("delete_service", { serviceName: zod_1.z.string() }, async ({ servic
         return { content: [{ type: "text", text: formatError(e) }] };
     }
 });
+// SDK namespace MCP tools
+const namespaceNames = [
+    "list_users", "list_cron", "list_backups", "get_metrics", "list_market",
+    "auth_login", "list_api_tokens", "list_rclone", "list_constellation",
+    "list_storage", "list_groups", "list_deployments", "list_databases",
+    "list_seaweedfs", "list_registry", "list_functions", "list_ci",
+    "get_shield", "list_zones", "get_state"
+];
+namespaceNames.forEach((label) => {
+    const namespace = label.replace("list_", "").replace("get_", "");
+    server.tool(label, {}, async () => {
+        try {
+            const ns = cosmos[namespace] || cosmos;
+            const method = ns ? (ns.list ? ns.list : ns.get ? ns.get : null) : null;
+            if (!method) {
+                return { content: [{ type: "text", text: `Namespace ${namespace} does not expose ${label} directly; check SDK docs or server admin settings.` }] };
+            }
+            const payload = await method();
+            return { content: [{ type: "text", text: JSON.stringify(payload && payload.data ? payload.data : payload) }] };
+        }
+        catch (e) {
+            return { content: [{ type: "text", text: formatError(e) }] };
+        }
+    });
+});
 async function main() {
     const transport = new stdio_js_1.StdioServerTransport();
     await server.connect(transport);
