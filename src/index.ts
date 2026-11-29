@@ -16,6 +16,7 @@ function formatError(err: unknown) {
   if (msg.includes("401")) return "Auth error: Token invalid or missing (401)";
   if (msg.includes("403")) return "Auth error: Permission denied (403)";
   if (msg.includes("404")) return "SDK error: Endpoint not found (404)";
+  if (msg.includes("405")) return "SDK error: Method not allowed (405) — server endpoint may require admin activation or different request format";
   if (msg.includes("500")) return "SDK error: Server error (500)";
   return `SDK error: ${msg}`;
 }
